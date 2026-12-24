@@ -77,6 +77,9 @@
   .len5 > .tile, .tile.len5 { font-size: 16px; }
 }
 
+/* Over the tiles that stay where they are. */
+.tile.is-moving { z-index: 1; }
+
 /* The square being set, and the ones a new tile can go on. */
 .square.is-picked { outline: 3px solid var(--ps-accent-ink); outline-offset: 1px; z-index: 2; }
 [data-ps-theme="dark"] .square.is-picked { outline-color: #fff; }

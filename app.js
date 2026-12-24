@@ -238,7 +238,11 @@
     squares.forEach((el, i) => {
       const p = board[i], can = editing || (stage === "place" && !p);
       el.className = `ps-plain square t${p} len${String(G.face(p)).length}` + (editing && i === picked ? " is-picked" : "");
-      el.innerHTML = p ? `<span class="tile">${G.face(p)}</span>` : "";
+      // Only a square that changed is made again: its tile may still be moving when the suggestions arrive.
+      if (el.dataset.power !== String(p)) {
+        el.dataset.power = p;
+        el.innerHTML = p ? `<span class="tile">${G.face(p)}</span>` : "";
+      }
       el.disabled = !can;
       el.setAttribute("aria-label", `Row ${(i >> 2) + 1}, column ${(i & 3) + 1}: ${p ? G.face(p) : "empty"}${stage === "place" && !p ? `, put a ${G.face(tile)} here` : ""}`);
       if (editing) el.setAttribute("aria-pressed", i === picked); else el.removeAttribute("aria-pressed");
@@ -345,6 +349,7 @@
   function stopMoving() {
     moving.forEach((a) => a.cancel());
     ghosts.forEach((el) => el.remove());
+    boardEl.querySelectorAll(".is-moving").forEach((el) => el.classList.remove("is-moving"));
     moving = [];
     ghosts = [];
   }
@@ -352,24 +357,34 @@
   /** Slide each tile in from the square it left. The board is already drawn as it ends up. */
   function animate(steps, added) {
     if (still()) return;
-    const time = 170 / rate(), options = { duration: time, easing: "ease-out", fill: "backwards" };
+    const time = 170 / rate(), joins = new Set();
     for (const { from, to, power, joined } of steps) {
       const real = squares[to].querySelector(".tile");
-      let el = real;
-      if (joined) {
-        // Two tiles meet, then turn into the one that's already there.
-        el = document.createElement("span");
-        el.className = `tile ghost t${power} len${String(G.face(power)).length}`;
-        el.textContent = G.face(power);
-        el.setAttribute("aria-hidden", "true");
-        squares[to].append(el);
-        ghosts.push(el);
-        moving.push(real.animate([{ transform: "scale(1.14)" }, { transform: "none" }], { duration: time, delay: time, easing: "ease-out" }));
-      } else if (from === to) continue;
       const x = squares[from].offsetLeft - squares[to].offsetLeft, y = squares[from].offsetTop - squares[to].offsetTop;
-      const run = el.animate([{ transform: `translate(${x}px, ${y}px)`, zIndex: 1 }, { transform: "none", zIndex: 1 }], options);
-      if (joined) run.onfinish = () => el.remove();
-      moving.push(run);
+      const start = `translate(${x}px, ${y}px)`;
+      if (!joined) {
+        if (from === to) continue;
+        real.classList.add("is-moving");
+        moving.push(real.animate([{ transform: start }, { transform: "none" }], { duration: time, easing: "ease-out" }));
+        continue;
+      }
+      // Two tiles meet, then turn into the new one. All three run on one clock, so they swap in the same frame.
+      const ghost = document.createElement("span");
+      ghost.className = `tile ghost is-moving t${power} len${String(G.face(power)).length}`;
+      ghost.textContent = G.face(power);
+      ghost.setAttribute("aria-hidden", "true");
+      squares[to].append(ghost);
+      ghosts.push(ghost);
+      moving.push(ghost.animate([
+        { transform: start, opacity: 1, easing: "ease-out" }, { transform: "none", opacity: 1, offset: 0.5 },
+        { transform: "none", opacity: 0, offset: 0.5 }, { transform: "none", opacity: 0 },
+      ], { duration: time * 2, fill: "forwards" }));
+      if (joins.has(to)) continue;
+      joins.add(to);
+      moving.push(real.animate([
+        { transform: "none", opacity: 0 }, { transform: "none", opacity: 0, offset: 0.5 },
+        { transform: "none", opacity: 1, offset: 0.5, easing: "ease-out" }, { transform: "scale(1.1)", opacity: 1, offset: 0.7, easing: "ease-in-out" }, { transform: "none", opacity: 1 },
+      ], { duration: time * 2 }));
     }
     if (added >= 0) pop(added, time);
   }
