@@ -1,0 +1,171 @@
+/* 2048 Helper: only what's particular to this app.
+   The frame and colors come from Playset (playset.css). */
+
+.ps-container h2 { margin: 0 0 var(--ps-space-2); }
+.ps-pane + .ps-pane > h2:first-child { margin-top: var(--ps-space-5); }
+@media (min-width: 960px) { .ps-pane + .ps-pane > h2:first-child { margin-top: 0; } }
+.ps-turn { margin: 0 0 var(--ps-space-3); }
+
+/* ---------- the tiles ---------- */
+
+/* Each tile has its own color, and an ink that reads on it, the same in light and dark. */
+.t1 { --tile: #f1e9da; }
+.t2 { --tile: #ead9b4; }
+.t3 { --tile: #f2b680; }
+.t4 { --tile: #ef9d63; }
+.t5 { --tile: #ec8760; }
+.t6 { --tile: #e8745a; }
+.t7 { --tile: #f0d684; }
+.t8 { --tile: #ebcb62; }
+.t9 { --tile: #e3bd3f; }
+.t10 { --tile: #a9cf83; }
+.t11 { --tile: #2c7a50; --ink: #fff; }
+.t12 { --tile: #216f86; --ink: #fff; }
+.t13 { --tile: #345b9e; --ink: #fff; }
+.t14 { --tile: #6a4a9c; --ink: #fff; }
+.t15 { --tile: #8e3a72; --ink: #fff; }
+
+.board {
+  background: var(--ps-wood-edge);
+  border-radius: 14px;
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 0 auto;
+  max-width: 380px;
+  padding: 8px;
+  user-select: none;
+}
+
+/* While it's time to slide, a swipe belongs to the board, not the page. */
+.board.is-play { cursor: grab; touch-action: none; }
+
+.square {
+  aspect-ratio: 1;
+  background: color-mix(in srgb, var(--ps-wood) 45%, var(--ps-wood-edge));
+  border-radius: 9px;
+  min-height: 0;
+  padding: 0;
+  position: relative;
+}
+
+.square:disabled { opacity: 1; pointer-events: none; }
+
+.tile {
+  align-items: center;
+  background: var(--tile);
+  border-radius: 9px;
+  box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.1);
+  color: var(--ink, #2b2118);
+  display: flex;
+  font-size: 34px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  inset: 0;
+  justify-content: center;
+  position: absolute;
+}
+
+.len3 > .tile, .tile.len3 { font-size: 29px; }
+.len4 > .tile, .tile.len4 { font-size: 23px; }
+.len5 > .tile, .tile.len5 { font-size: 19px; }
+
+@media (max-width: 359px) {
+  .tile { font-size: 28px; }
+  .len3 > .tile, .tile.len3 { font-size: 24px; }
+  .len4 > .tile, .tile.len4 { font-size: 19px; }
+  .len5 > .tile, .tile.len5 { font-size: 16px; }
+}
+
+/* The square being set, and the ones a new tile can go on. */
+.square.is-picked { outline: 3px solid var(--ps-accent-ink); outline-offset: 1px; z-index: 2; }
+[data-ps-theme="dark"] .square.is-picked { outline-color: #fff; }
+.is-place .square:not(:disabled) { box-shadow: inset 0 0 0 2px #36658c; cursor: pointer; }
+.is-place .square:not(:disabled):hover { background: var(--ps-wood); }
+
+/* ---------- the pad ---------- */
+
+.pad {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(4, 1fr);
+  margin: var(--ps-space-2) auto 0;
+  max-width: 380px;
+}
+
+.pad[hidden], .ps-row[hidden], .way__odds[hidden], .odd[hidden], .ways[hidden] { display: none; }
+
+.key {
+  background: var(--tile, var(--ps-surface-3));
+  border-radius: var(--ps-radius);
+  color: var(--ink, #2b2118);
+  font-size: var(--ps-text-md);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  min-height: 38px;
+  text-align: center;
+}
+
+.key.t0 { color: var(--ps-text); }
+.key:hover { filter: brightness(1.05); }
+.key[aria-pressed="true"] { outline: 2px solid var(--ps-accent); outline-offset: 2px; }
+
+#do-it { min-height: 42px; min-width: 170px; }
+#do-it svg, .way__icon svg {
+  fill: none;
+  height: 18px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.4;
+  width: 18px;
+}
+
+/* ---------- the four directions ---------- */
+
+.ways { display: grid; gap: var(--ps-space-2); list-style: none; margin: 0; padding: 0; }
+
+.way {
+  background: var(--ps-surface);
+  border: 1px solid var(--ps-line-strong);
+  border-radius: var(--ps-radius-lg);
+  color: var(--ps-text);
+  cursor: pointer;
+  display: grid;
+  gap: 6px;
+  height: auto;
+  padding: var(--ps-space-3);
+  text-align: left;
+  white-space: normal;
+  width: 100%;
+}
+
+.way:hover:not(:disabled) { background: var(--ps-surface-2); }
+.way:disabled { background: none; border-style: dashed; color: var(--ps-muted); cursor: default; opacity: 1; }
+.is-best > .way, .is-best > .way:hover:not(:disabled) { background: var(--ps-accent-soft); border-color: var(--ps-accent); }
+
+.way__top { align-items: center; display: flex; gap: var(--ps-space-2); }
+.way__top > b { color: var(--ps-ink); font-size: var(--ps-text-lg); }
+.way:disabled b { color: inherit; }
+.way__icon { display: flex; }
+.way__best {
+  background: var(--ps-accent);
+  border-radius: var(--ps-radius-round);
+  color: var(--ps-accent-text);
+  font-size: var(--ps-text-sm);
+  font-weight: 600;
+  padding: 1px 9px;
+}
+.way__best[hidden] { display: none; }
+.way__points { font-variant-numeric: tabular-nums; margin-left: auto; }
+.way__text { font-size: var(--ps-text-sm); line-height: 1.4; }
+.way__odds { display: grid; gap: var(--ps-space-4); grid-template-columns: 1fr 1fr; }
+
+.odd { display: grid; font-size: var(--ps-text-sm); gap: 3px 6px; grid-template-columns: 1fr auto; }
+.odd > b { color: var(--ps-ink); font-variant-numeric: tabular-nums; }
+.odd > i {
+  background: linear-gradient(var(--ps-accent), var(--ps-accent)) no-repeat 0 0 / calc(100% * var(--part, 0)) 100% var(--ps-surface-4);
+  border-radius: 3px;
+  grid-column: 1 / -1;
+  height: 5px;
+}
