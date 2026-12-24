@@ -111,6 +111,18 @@
 .key[aria-pressed="true"] { outline: 2px solid var(--ps-accent); outline-offset: 2px; }
 
 #do-it { min-height: 42px; min-width: 170px; }
+#autoplay { align-items: center; display: inline-flex; gap: 6px; min-height: 42px; }
+#autoplay svg { fill: currentColor; height: 16px; width: 16px; }
+#autoplay[aria-pressed="false"] .stop, #autoplay[aria-pressed="true"] .go { display: none; }
+
+/* All four fit on one line, down to the smallest phones. */
+#tools { flex-wrap: nowrap; }
+#tools > button { white-space: nowrap; }
+@media (max-width: 374px) {
+  #tools { gap: 5px; }
+  #tools > button { font-size: var(--ps-text-sm); padding-inline: 9px; }
+}
+
 #do-it svg, .way__icon svg {
   fill: none;
   height: 18px;

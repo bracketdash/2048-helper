@@ -31,6 +31,8 @@
   let state = normalize(saved);
   let auto = !!(saved && saved.auto === true);
   const history = Playset.store.history(200, saved && saved.history, normalize);
+  let playing = false; // is Auto on, making the best slide each time?
+  let nextSlide = 0;   // the timer for its next one
   let picked = 0;      // the square being set while editing
   let typed = "";      // digits typed for it so far
   let tile = 1;        // the new tile's power: 1 for a 2, 2 for a 4
@@ -66,6 +68,25 @@
     change(added ? { board: added.board, stage: "play" } : { board: slid.board, stage: "place" });
     animate(slid.steps, added ? added.at : -1);
     if (byKey && !added) squares[G.emptyIn(slid.board)[0]].focus();
+  }
+
+  /** Auto: make the best slide, again and again. It needs the new tiles put in for it. */
+  function play(on) {
+    playing = on;
+    clearTimeout(nextSlide);
+    if (on && !auto) { auto = true; save(); }
+    if (on && ranked) schedule();
+    render();
+  }
+
+  /** The next slide of Auto's, once there's been time to see the last one. */
+  function schedule() {
+    clearTimeout(nextSlide);
+    nextSlide = setTimeout(() => {
+      if (!playing) return;
+      if (document.querySelector("dialog[open]")) return schedule(); // wait while the help is open
+      if (ranked && ranked.moves.length) slide(ranked.moves[0].dir);
+    }, 420 / rate());
   }
 
   /** The new tile landed here. */
@@ -125,6 +146,8 @@
       ranked = G.rank(board, { ms: THINK });
       for (const { dir } of ranked.moves) waysEl.append(ways[dir]);
       for (const dir of [0, 1, 2, 3]) if (!ranked.moves.some((m) => m.dir === dir)) waysEl.append(ways[dir]);
+      if (!ranked.moves.length) playing = false;
+      if (playing) schedule();
       render();
       const starts = ranked.moves.map((m) => ({ dir: m.dir, rows: G.rowsOf(G.slide(board, m.dir).board) }));
       // Then the odds, a little at a time, so taps never wait.
@@ -233,15 +256,18 @@
     // The button keeps its place and its words until the next answer is in, so it doesn't jump about.
     if (best) $("do-it").innerHTML = `${icon(best.dir)} Slide ${WAYS[best.dir]}`;
     else if (!$("do-it").textContent) $("do-it").textContent = "Thinking…";
+    $("autoplay").setAttribute("aria-pressed", playing);
+    $("status").setAttribute("aria-live", playing ? "off" : "polite"); // too fast to read out
     $("status").classList.toggle("is-over", over);
     $("status").textContent = over ? `No moves left. You made it to ${G.face(G.biggest(board))}.`
       : editing ? "Put in your board"
+        : playing ? "Playing by itself"
         : stage === "place" ? "Where did the new tile land?"
           : best ? `Best: slide ${WAYS[best.dir]}` : "Thinking…";
     renderHint(over, best);
 
     $("undo").disabled = !history.list.length;
-    $("edit").textContent = editing ? "Done" : "Edit board";
+    $("edit").textContent = editing ? "Done" : "Edit";
     $("edit").classList.toggle("ps-btn--primary", editing);
     $("edit").disabled = editing && !G.biggest(board);
     $("start-over").disabled = editing && !G.biggest(board);
@@ -292,6 +318,7 @@
     $("hint").textContent = over ? "Undo a slide, edit the board or start over."
       : stage === "edit" ? "Tap a square, then its tile. You can type the numbers, too."
         : stage === "place" ? "Tap its square. Most new tiles are a 2."
+          : playing ? "Making the best slide each time. Tap Auto to stop it."
           : best ? why(board, best) : "Looking ahead…";
   }
 
@@ -356,7 +383,8 @@
   /* ---------- controls ---------- */
 
   $("do-it").addEventListener("click", (e) => ranked && ranked.moves.length && slide(ranked.moves[0].dir, e.detail === 0));
-  $("undo").addEventListener("click", () => { if (history.list.length) show(history.undo()); });
+  $("autoplay").addEventListener("click", () => play(!playing));
+  $("undo").addEventListener("click", () => { play(false); if (history.list.length) show(history.undo()); });
   $("random").addEventListener("click", () => {
     const added = G.addTile(state.board);
     if (!added) return;
@@ -364,17 +392,26 @@
     place(added.at);
   });
   $("edit").addEventListener("click", () => {
+    play(false);
     if (state.stage === "edit") return change({ board: state.board, stage: "play" });
     picked = 0;
     change({ board: state.board, stage: "edit" });
   });
   $("start-over").addEventListener("click", () => {
+    play(false);
     picked = 0;
     // Playing here, a new game starts as the real one does, with two tiles.
     change(auto ? { board: G.addTile(G.addTile(EMPTY).board).board, stage: "play" } : { board: EMPTY, stage: "edit" });
   });
+  $("randomize").addEventListener("click", () => {
+    play(false);
+    picked = 0;
+    auto = true; // a board made here is played here, so its new tiles come from here too
+    change({ board: G.randomBoard(), stage: "play" });
+  });
   $("auto").addEventListener("change", (e) => {
     auto = e.target.checked;
+    if (!auto) play(false);
     save();
     if (!auto) return;
     if (state.stage === "place") $("random").click();

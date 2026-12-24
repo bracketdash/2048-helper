@@ -89,6 +89,13 @@ section("The odds", () => {
   check("20 slides can't make a 2048", early.alive && !early.reached && early.points > 0);
 });
 
+section("Random boards", () => {
+  const rand = seeded(11), boards = Array.from({ length: 150 }, () => G.randomBoard(rand));
+  check("each is a board with a choice to make", boards.every((b) => G.isBoard(b) && [0, 1, 2, 3].filter((d) => G.slide(b, d).moved).length > 1));
+  check("8 to 11 tiles, the biggest from 128 to 1024", boards.every((b) => { const n = b.filter(Boolean).length; return n >= 8 && n <= 11 && G.biggest(b) >= 7 && G.biggest(b) <= 10; }));
+  eq("no two the same", new Set(boards.map(String)).size, 150);
+});
+
 section("In words", () => {
   const say = (list, dir) => G.describe(P(list), dir);
   eq("nothing moves", say([2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 3), null);

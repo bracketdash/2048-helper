@@ -5,8 +5,8 @@
 3. See the best way to slide, with a line saying why, and what to expect from each of the four directions: the tiles it makes, the points, the squares left free, whether your biggest tile keeps its corner, and the odds of lasting another 100 slides and of making your next big tile.
 4. Slide in your game, then do the same here: tap the button or a direction, swipe the board, or press an arrow key.
 5. Tap the square where the new tile landed. It's a 2 unless you pick 4 first. Then the next best slide shows.
-6. Undo takes back a slide or a tile, and Edit board lets you fix anything.
-7. No game of your own? Turn on *Add new tiles for me* and play right here.
+6. Undo takes back a slide or a tile, and Edit lets you fix anything.
+7. No game of your own? Tap *Randomize* for a new board to play on from, right here. Each one is made up on the spot: a big tile and a handful of smaller ones in any old place, checked so it's never hopeless. *Add new tiles for me* puts in each new tile by itself, and *Auto*, beside the suggested slide, keeps making the best one until you stop it. The arrow at the top right makes it go faster.
 
 ## How it works
 
@@ -20,4 +20,4 @@ It can't see which square the game will choose for the next tile, only the chanc
 
 [Playset](https://bracketdash.github.io/playset/) draws the page: its stylesheet, the choice of new tile, the help window and the light / dark / system switch, and its utils plugin moves the arrow keys around the board. It loads from jsDelivr, so the folder is just the page, `app.js` (the page's code), `game.js` (the rules, the search and the odds) and `styles.css`. Open `index.html` straight from disk, or see it live.
 
-Tests: `npm install`, then `npm test`. `tests/game.test.js` checks the slides, compares the search with the same one written the slow, plain way, plays whole games to 2048, and checks the odds and the words about each direction. `tests/page.test.js` checks that `index.html` asks for the newest copy of each file. Run `npm run stamp` after changing one, so nobody's browser mixes the new page with an old file it had saved.
+Tests: `npm install`, then `npm test`. `tests/game.test.js` checks the slides, compares the search with the same one written the slow, plain way, plays whole games to 2048, checks that random boards can be played, and checks the odds and the words about each direction. `tests/page.test.js` checks that `index.html` asks for the newest copy of each file. Run `npm run stamp` after changing one, so nobody's browser mixes the new page with an old file it had saved.

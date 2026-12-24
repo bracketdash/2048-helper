@@ -264,6 +264,26 @@
     }
   }
 
+  /**
+   * A random board to play from: one big tile (128 to 1024) and seven to ten smaller ones, anywhere. It may
+   * look a mess, but it's never hopeless: quick games from it usually last.
+   */
+  function randomBoard(random = Math.random) {
+    const pick = (from, to) => from + Math.floor(random() * (to - from + 1));
+    for (;;) {
+      const big = pick(7, 10), tiles = [big];
+      for (let n = pick(7, 10); n > 0; n--) tiles.push(Math.min(pick(1, big - 1), pick(1, big - 1))); // mostly small ones
+      while (tiles.length < SQUARES) tiles.push(0);
+      for (let i = SQUARES - 1; i > 0; i--) { const j = pick(0, i); [tiles[i], tiles[j]] = [tiles[j], tiles[i]]; }
+      const { moves } = rank(tiles, { ms: Infinity, depth: 2 });
+      if (moves.length < 2) continue; // no choice to make
+      const rows = rowsOf(slide(tiles, moves[0].dir).board);
+      let alive = 0;
+      for (let i = 0; i < 30; i++) alive += playOn(rows, BIGGEST, 100, random).alive;
+      if (alive >= 20) return tiles;
+    }
+  }
+
   /* ---------- what a slide does, in words ---------- */
 
   const CORNERS = [0, 3, 12, 15];
@@ -296,7 +316,7 @@
     return { points: slid.points, empty: open.length, risk, text: say.join(" ") };
   }
 
-  const Game2048 = { describe, SIZE, SQUARES, BIGGEST, NAMES, FOUR, face, slide, canMove, emptyIn, biggest, isBoard, addTile, rowsOf, rank, playOn, judge };
+  const Game2048 = { describe, randomBoard, SIZE, SQUARES, BIGGEST, NAMES, FOUR, face, slide, canMove, emptyIn, biggest, isBoard, addTile, rowsOf, rank, playOn, judge };
   if (typeof module === "object" && module.exports) module.exports = Game2048;
   root.Game2048 = Game2048;
 })(typeof globalThis !== "undefined" ? globalThis : this);

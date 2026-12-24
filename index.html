@@ -8,7 +8,7 @@
     <link rel="icon" href="https://bracketdash.github.io/hatchlings/images/egg.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playset@^1.3/playset.css" />
     <link rel="stylesheet" href="https://bracketdash.github.io/hatchlings/plugs.css" />
-    <link rel="stylesheet" href="styles.css?v=307bc9a1" />
+    <link rel="stylesheet" href="styles.css?v=d3cb02d1" />
     <script>try { document.documentElement.dataset.psTheme = localStorage.getItem("ps-theme") || "auto"; } catch (e) { document.documentElement.dataset.psTheme = "auto"; }</script>
     <meta name="theme-color" content="#28343f" />
   </head>
@@ -37,7 +37,7 @@
               <li>Make the slide in your game, then here: use the button, swipe the board or press an arrow key.</li>
               <li>Tap the square where your new tile landed. Pick 4 first if it was a 4.</li>
             </ol>
-            <p>No game of your own? Turn on <b>Add new tiles for me</b> and play right here.</p>
+            <p>No game of your own? Tap <b>Randomize</b> for a board nobody has seen before, and play on from it right here. <b>Add new tiles for me</b> puts in each new tile by itself, and <b>Auto</b> keeps making the best slide until you stop it.</p>
             <h3>Tips</h3>
             <ul>
               <li>Keep your biggest tile in a corner, with the next biggest lined up beside it.</li>
@@ -61,11 +61,13 @@
           </div>
           <div class="ps-row" id="doing" hidden>
             <button type="button" class="ps-btn--primary" id="do-it"></button>
+            <button type="button" id="autoplay" aria-pressed="false" title="Keep making the best slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M7 4.5v15l12-7.5z" /><path class="stop" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /></svg>Auto</button>
           </div>
-          <div class="ps-row">
+          <div class="ps-row" id="tools">
             <button type="button" id="undo">Undo</button>
-            <button type="button" id="edit">Edit board</button>
+            <button type="button" id="edit">Edit</button>
             <button type="button" id="start-over">Start over</button>
+            <button type="button" id="randomize">Randomize</button>
           </div>
           <div class="ps-options">
             <label>Add new tiles for me <span class="ps-switch"><input type="checkbox" id="auto" /></span></label>
@@ -94,8 +96,8 @@
     </main>
     <script src="https://cdn.jsdelivr.net/npm/playset@^1.3/playset.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/playset@^1.3/plugins/utils/playset-utils.js"></script>
-    <script src="game.js?v=e0d98ccc"></script>
+    <script src="game.js?v=b3cfc5f2"></script>
     <script src="https://bracketdash.github.io/hatchlings/speed.js"></script>
-    <script src="app.js?v=6895463e"></script>
+    <script src="app.js?v=707676d2"></script>
   </body>
 </html>
