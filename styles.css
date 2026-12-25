@@ -182,3 +182,9 @@
   grid-column: 1 / -1;
   height: 5px;
 }
+
+/* On a wide screen the board shrinks to fit the window, so that every button is on the screen too. */
+@media (min-width: 960px) {
+  .board { max-width: clamp(220px, calc(100dvh / var(--ps-zoom) - 330px), 380px); }
+  .board:has(~ .pad:not([hidden])) { max-width: clamp(200px, calc(100dvh / var(--ps-zoom) - 388px), 380px); }
+}
