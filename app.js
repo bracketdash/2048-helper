@@ -2,7 +2,7 @@
 (() => {
   "use strict";
 
-  const G = Game2048, KEY = "2048-helper";
+  const G = Game2048, KEY = "2048";
   const $ = (id) => document.getElementById(id);
   const boardEl = $("board"), padEl = $("pad"), waysEl = $("ways");
   const WAYS = ["up", "right", "down", "left"];
