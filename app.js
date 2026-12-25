@@ -1,4 +1,4 @@
-/* 2048 Helper's page. game.js has the rules, the search and the odds. */
+/* 2048: the page. game.js has the rules, the search and the odds. */
 (() => {
   "use strict";
 
@@ -28,8 +28,10 @@
   }
 
   const saved = Playset.store.read(KEY);
-  let state = normalize(saved);
-  let auto = !!(saved && saved.auto === true);
+  // A first visit starts with a game to play.
+  let state = normalize(saved || { board: G.addTile(G.addTile(EMPTY).board).board, stage: "play" });
+  let auto = saved ? saved.auto === true : true;
+  let hints = !saved || saved.hints !== false; // show the best slide, and what to expect from each
   const history = Playset.store.history(200, saved && saved.history, normalize);
   let picked = 0;      // the square being set while editing
   let typed = "";      // digits typed for it so far
@@ -38,7 +40,7 @@
   let odds = [];       // for each direction, { games, alive, reached, points }
   let work = 0;        // counts the boards thought about, so old work stops
 
-  const save = () => Playset.store.write(KEY, { ...state, auto, history: history.list });
+  const save = () => Playset.store.write(KEY, { ...state, auto, hints, history: history.list });
   const goalOf = (board) => Math.min(G.biggest(board) + 1, G.BIGGEST + 1);
 
   /** Make a change that Undo can take back. */
@@ -138,8 +140,7 @@
     setTimeout(() => {
       if (asked !== work) return;
       ranked = G.rank(board, { ms: THINK });
-      for (const { dir } of ranked.moves) waysEl.append(ways[dir]);
-      for (const dir of [0, 1, 2, 3]) if (!ranked.moves.some((m) => m.dir === dir)) waysEl.append(ways[dir]);
+      sortWays();
       render();
       const starts = ranked.moves.map((m) => ({ dir: m.dir, rows: G.rowsOf(G.slide(board, m.dir).board) }));
       // Then the odds, a little at a time, so taps never wait.
@@ -218,6 +219,12 @@
   });
   waysEl.append(...ways);
 
+  /** Best first, or, without hints, always in the same order. */
+  function sortWays() {
+    const order = hints && ranked ? ranked.moves.map((m) => m.dir) : [];
+    for (const dir of [...order, ...[3, 0, 2, 1].filter((d) => !order.includes(d))]) waysEl.append(ways[dir]);
+  }
+
   const percent = (part, all) => {
     const p = (100 * part) / all;
     return p > 99 ? "over 99%" : p < 1 ? "under 1%" : Math.round(p) + "%";
@@ -249,6 +256,7 @@
 
     const best = ranked && ranked.moves[0];
     $("doing").hidden = stage !== "play" || over;
+    $("do-it").hidden = !hints;
     // The button keeps its place and its words until the next answer is in, so it doesn't jump about.
     if (best) $("do-it").innerHTML = `${icon(best.dir)} Slide ${WAYS[best.dir]}`;
     else if (!$("do-it").textContent) $("do-it").textContent = "Thinking…";
@@ -258,6 +266,7 @@
       : editing ? "Put in your board"
         : player.on ? "Playing by itself"
         : stage === "place" ? "Where did the new tile land?"
+          : !hints ? `Biggest tile: ${G.face(G.biggest(board))}`
           : best ? `Best: slide ${WAYS[best.dir]}` : "Thinking…";
     renderHint(over, best);
 
@@ -267,22 +276,26 @@
     $("edit").disabled = editing && !G.biggest(board);
     $("start-over").disabled = editing && !G.biggest(board);
     $("auto").checked = auto;
+    $("hints").checked = hints;
 
     waysEl.hidden = stage !== "play" || over;
+    waysEl.classList.toggle("is-plain", !hints);
+    $("ways-title").textContent = hints ? "What to expect" : "Slide";
     $("about").textContent = over ? "Undo a slide to try another way, or start over."
-      : editing ? "Tap Done when the board matches yours, and all four directions are compared here."
-        : stage === "place" ? "Put in the new tile, and all four directions are compared here."
+      : editing ? `Tap Done when the board ${hints ? "matches yours, and all four directions are compared here" : "is ready to play"}.`
+        : stage === "place" ? `Put in the new tile${hints ? ", and all four directions are compared here" : " first"}.`
+          : !hints ? "Tap one, swipe the board, or press an arrow key."
           : `The odds come from quick games, played on for ${AHEAD} slides after each choice. Tap one to slide that way.`;
     if (ranked) {
       ways.forEach((li, dir) => {
         const at = ranked.moves.findIndex((m) => m.dir === dir), say = G.describe(board, dir);
         const button = li.firstChild;
         button.disabled = at < 0;
-        li.classList.toggle("is-best", at === 0);
-        li.querySelector(".way__best").hidden = at !== 0;
-        li.querySelector(".way__points").textContent = say ? (say.points ? `+${say.points.toLocaleString("en-US")} points` : "No points") : "";
-        li.querySelector(".way__text").textContent = say ? say.text : "Nothing would move.";
-        li.querySelector(".way__odds").hidden = !say;
+        li.classList.toggle("is-best", hints && at === 0);
+        li.querySelector(".way__best").hidden = !hints || at !== 0;
+        li.querySelector(".way__points").textContent = !hints ? "" : say ? (say.points ? `+${say.points.toLocaleString("en-US")} points` : "No points") : "";
+        li.querySelector(".way__text").textContent = !hints ? "" : say ? say.text : "Nothing would move.";
+        li.querySelector(".way__odds").hidden = !hints || !say;
       });
       renderOdds();
     }
@@ -314,6 +327,7 @@
       : stage === "edit" ? "Tap a square, then its tile. You can type the numbers, too."
         : stage === "place" ? "Tap its square. Most new tiles are a 2."
           : player.on ? "Making the best slide each time. Tap Auto to stop it."
+          : !hints ? "Join the tiles that match, all the way to 2048."
           : best ? why(board, best) : "Looking ahead…";
   }
 
@@ -413,6 +427,12 @@
     picked = 0;
     auto = true; // a board made here is played here, so its new tiles come from here too
     change({ board: G.randomBoard(), stage: "play" });
+  });
+  $("hints").addEventListener("change", (e) => {
+    hints = e.target.checked;
+    save();
+    sortWays();
+    render();
   });
   $("auto").addEventListener("change", (e) => {
     auto = e.target.checked;

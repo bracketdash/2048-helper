@@ -1,12 +1,16 @@
-# 2048 Helper
+# 2048
+
+Play 2048, with or without hints about the best way to slide, copy in a board you're playing elsewhere, or watch it play by itself.
 
 1. Go here: https://bracketdash.github.io/2048/
-2. Put in the board from your game: tap a square, then its tile. It moves on to the next square by itself. With a keyboard, type the numbers and move with the arrow keys. Tap Done.
-3. See the best way to slide, with a line saying why, and what to expect from each of the four directions: the tiles it makes, the points, the squares left free, whether your biggest tile keeps its corner, and the odds of lasting another 100 slides and of making your next big tile.
-4. Slide in your game, then do the same here: tap the button or a direction, swipe the board, or press an arrow key.
-5. Tap the square where the new tile landed. It's a 2 unless you pick 4 first. Then the next best slide shows.
-6. Undo takes back a slide or a tile, and Edit lets you fix anything.
-7. No game of your own? Tap *Randomize* for a new board to play on from, right here. Each one is made up on the spot: a big tile and a handful of smaller ones in any old place, checked so it's never hopeless. *Add new tiles for me* puts in each new tile by itself, and *Auto*, beside the suggested slide, keeps making the best one until you stop it. The arrow at the top right makes it go faster.
+2. There's a game ready to play. Swipe the board, press an arrow key, or tap a direction. New tiles turn up by themselves.
+3. The blue button makes the best slide, with a line saying why. Beside the board is what to expect from each of the four directions: the tiles it makes, the points, the squares left free, whether your biggest tile keeps its corner, and the odds of lasting another 100 slides and of making your next big tile. Turn off **Show hints** to play without any of that.
+4. **Auto** keeps making the best slide until you stop it. The arrow at the top right makes it go faster.
+5. **Randomize** gives you a new board to play on from. Each one is made up on the spot: a big tile and a handful of smaller ones in any old place, checked so it's never hopeless.
+6. Undo takes back a slide or a tile, and Edit lets you change anything.
+7. Playing somewhere else? Turn off **Add new tiles for me** and tap **Start over**. Put in your board: tap a square, then its tile, and it moves on to the next square by itself. With a keyboard, type the numbers and move with the arrow keys. Tap Done, slide in both places, then tap the square where your new tile landed. It's a 2 unless you pick 4 first.
+
+Your game is saved in your browser.
 
 ## How it works
 

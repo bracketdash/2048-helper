@@ -1,4 +1,4 @@
-/* 2048 Helper: only what's particular to this app.
+/* 2048: only what's particular to this app.
    The frame and colors come from Playset (playset.css). */
 
 .ps-container h2 { margin: 0 0 var(--ps-space-2); }
@@ -96,7 +96,7 @@
   max-width: 380px;
 }
 
-.pad[hidden], .ps-row[hidden], .way__odds[hidden], .odd[hidden], .ways[hidden] { display: none; }
+.pad[hidden], .ps-row[hidden], .way__odds[hidden], .odd[hidden], .ways[hidden], #do-it[hidden] { display: none; }
 
 .key {
   background: var(--tile, var(--ps-surface-3));
@@ -156,6 +156,13 @@
 .way:hover:not(:disabled) { background: var(--ps-surface-2); }
 .way:disabled { background: none; border-style: dashed; color: var(--ps-muted); cursor: default; opacity: 1; }
 .is-best > .way, .is-best > .way:hover:not(:disabled) { background: var(--ps-accent-soft); border-color: var(--ps-accent); }
+
+/* Without hints they're only four buttons. */
+.ways.is-plain { grid-template-columns: repeat(4, 1fr); }
+.is-plain .way { min-height: 64px; padding-inline: 4px; }
+.is-plain .way__top { flex-direction: column; gap: 2px; justify-content: center; }
+.is-plain .way__top > b { font-size: var(--ps-text-md, 1rem); }
+.is-plain .way__text, .is-plain .way__points { display: none; }
 
 .way__top { align-items: center; display: flex; gap: var(--ps-space-2); }
 .way__top > b { color: var(--ps-ink); font-size: var(--ps-text-lg); }
