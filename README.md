@@ -1,6 +1,6 @@
 # 2048 Helper
 
-1. Go here: https://bracketdash.github.io/2048-helper/
+1. Go here: https://bracketdash.github.io/2048/
 2. Put in the board from your game: tap a square, then its tile. It moves on to the next square by itself. With a keyboard, type the numbers and move with the arrow keys. Tap Done.
 3. See the best way to slide, with a line saying why, and what to expect from each of the four directions: the tiles it makes, the points, the squares left free, whether your biggest tile keeps its corner, and the odds of lasting another 100 slides and of making your next big tile.
 4. Slide in your game, then do the same here: tap the button or a direction, swipe the board, or press an arrow key.

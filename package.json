@@ -1,5 +1,5 @@
 {
-  "name": "2048-helper",
+  "name": "2048",
   "private": true,
   "description": "Put in your 2048 board to see the best way to slide, and what to expect from each direction: points, room left, and the odds of lasting.",
   "scripts": {
